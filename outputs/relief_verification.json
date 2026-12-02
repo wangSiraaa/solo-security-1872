@@ -1,0 +1,510 @@
+{
+  "_comment": "救护演练寄达核证与费用兑付的离线核验（虚构箱号/费用）。",
+  "drill_D-AMB-001": {
+    "case_id": "CASE-D-AMB-001",
+    "drill_id": "D-AMB-001",
+    "readiness": {
+      "ok": true,
+      "delivery_complete": [
+        "bandage",
+        "mask"
+      ],
+      "delivery_missing": [],
+      "invoice_signed": true,
+      "invoice_issues": []
+    },
+    "chain_audit": {
+      "WEST": 2,
+      "EAST": 1
+    },
+    "coverage": {
+      "mask": [
+        "EAST",
+        "WEST"
+      ],
+      "bandage": [
+        "WEST"
+      ]
+    },
+    "mechanism_A_primary": {
+      "collects": [
+        "RCPT-EAST-001"
+      ],
+      "result": {
+        "status": "paid",
+        "payment": {
+          "case_id": "CASE-D-AMB-001",
+          "drill_id": "D-AMB-001",
+          "cabinet": "WEST",
+          "amount": 3,
+          "channel": "primary",
+          "collected_receipts": [
+            "RCPT-EAST-001"
+          ]
+        }
+      },
+      "history": [
+        {
+          "case_id": "CASE-D-AMB-001",
+          "drill_id": "D-AMB-001",
+          "cabinet": "WEST",
+          "amount": 3,
+          "channel": "primary",
+          "collected_receipts": [
+            "RCPT-EAST-001"
+          ]
+        }
+      ]
+    },
+    "mechanism_B_claim": {
+      "status": "claimed",
+      "cabinet": "WEST",
+      "version": 1,
+      "merged_receipts": [
+        "RCPT-WEST-001",
+        "RCPT-WEST-002"
+      ]
+    },
+    "mechanism_B_pay": {
+      "status": "paid",
+      "payment": {
+        "case_id": "CASE-D-AMB-001",
+        "drill_id": "D-AMB-001",
+        "cabinet": "WEST",
+        "amount": 3,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-WEST-001",
+          "RCPT-WEST-002"
+        ],
+        "version": 1
+      }
+    },
+    "mechanism_B_second_claim": {
+      "status": "already_paid",
+      "payment": {
+        "case_id": "CASE-D-AMB-001",
+        "drill_id": "D-AMB-001",
+        "cabinet": "WEST",
+        "amount": 3,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-WEST-001",
+          "RCPT-WEST-002"
+        ],
+        "version": 1
+      }
+    },
+    "mechanism_B_history": [
+      {
+        "case_id": "CASE-D-AMB-001",
+        "drill_id": "D-AMB-001",
+        "cabinet": "WEST",
+        "amount": 3,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-WEST-001",
+          "RCPT-WEST-002"
+        ],
+        "version": 1
+      }
+    ]
+  },
+  "drill_D-SIM-002": {
+    "case_id": "CASE-D-SIM-002",
+    "drill_id": "D-SIM-002",
+    "readiness": {
+      "ok": true,
+      "delivery_complete": [
+        "mask"
+      ],
+      "delivery_missing": [],
+      "invoice_signed": true,
+      "invoice_issues": []
+    },
+    "simultaneous_claims": {
+      "east_saw": "CASE-D-SIM-002@v0",
+      "west_saw": "CASE-D-SIM-002@v0",
+      "east": {
+        "status": "claimed",
+        "cabinet": "EAST",
+        "version": 1,
+        "merged_receipts": [
+          "RCPT-EAST-001"
+        ]
+      },
+      "west": {
+        "status": "rejected",
+        "reason": "held_by_EAST"
+      }
+    },
+    "loser_reclaim": {
+      "status": "rejected",
+      "reason": "held_by_EAST"
+    },
+    "holder_offline_pay": {
+      "status": "queued",
+      "queue_item": {
+        "case_id": "CASE-D-SIM-002",
+        "cabinet": "EAST",
+        "reason": "ledger_unreachable",
+        "expected_version": 1
+      }
+    },
+    "holder_retry_with_stale_version": {
+      "status": "paid",
+      "payment": {
+        "case_id": "CASE-D-SIM-002",
+        "drill_id": "D-SIM-002",
+        "cabinet": "EAST",
+        "amount": 2,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-EAST-001"
+        ],
+        "version": 1
+      }
+    },
+    "holder_final_pay": {
+      "status": "paid",
+      "payment": {
+        "case_id": "CASE-D-SIM-002",
+        "drill_id": "D-SIM-002",
+        "cabinet": "EAST",
+        "amount": 2,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-EAST-001"
+        ],
+        "version": 1
+      }
+    },
+    "final_history": [
+      {
+        "case_id": "CASE-D-SIM-002",
+        "drill_id": "D-SIM-002",
+        "cabinet": "EAST",
+        "amount": 2,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-EAST-001"
+        ],
+        "version": 1
+      }
+    ],
+    "holder": "EAST",
+    "loser": "WEST",
+    "mechanism_A_offline": {
+      "result": {
+        "status": "deferred",
+        "reason": "primary_offline"
+      },
+      "history": [],
+      "deferred": true
+    }
+  },
+  "drill_D-SIM-002-late": {
+    "case_id": "CASE-D-SIM-002",
+    "claim": {
+      "status": "claimed",
+      "cabinet": "EAST",
+      "version": 1,
+      "merged_receipts": [
+        "RCPT-EAST-001"
+      ]
+    },
+    "paid": {
+      "status": "paid",
+      "payment": {
+        "case_id": "CASE-D-SIM-002",
+        "drill_id": "D-SIM-002",
+        "cabinet": "EAST",
+        "amount": 2,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-EAST-001"
+        ],
+        "version": 1
+      }
+    },
+    "late_receipt_merged": {
+      "status": "merged",
+      "cabinet": "EAST",
+      "version": 3,
+      "added": [
+        "RCPT-WEST-001"
+      ],
+      "merged_receipts": [
+        "RCPT-EAST-001",
+        "RCPT-WEST-001"
+      ]
+    },
+    "payment_history": [
+      {
+        "case_id": "CASE-D-SIM-002",
+        "drill_id": "D-SIM-002",
+        "cabinet": "EAST",
+        "amount": 2,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-EAST-001"
+        ],
+        "version": 1
+      }
+    ]
+  },
+  "drill_D-ERR-003": {
+    "case_id": "CASE-D-ERR-003",
+    "drill_id": "D-ERR-003",
+    "wrong_box": {
+      "status": "wrong_box_page",
+      "log": {
+        "cabinet": "EAST",
+        "catalog_id": "CAT-WRONG-09",
+        "box_id": "BOX-OTHER-09",
+        "slot": 2,
+        "kind": "wrong_box_page",
+        "reason": "本柜登记簿未登记该箱",
+        "received_box_id": "BOX-OTHER-09",
+        "received_seal": "SEAL-O-09",
+        "register_lookup_box": "BOX-OTHER-09",
+        "register_box_known": false,
+        "registered_seal": null,
+        "received_digest": "5ecb0ec7ed3053a8a4e5c89719410eba427297d2cc58d73a69bd990e748993e0"
+      }
+    },
+    "missing_frames": {
+      "status": "missing_frames",
+      "log": {
+        "cabinet": "EAST",
+        "catalog_id": "CAT-WRONG-09",
+        "box_id": "BOX-OTHER-09",
+        "slot": 3,
+        "kind": "missing_frames",
+        "missing_seqs": [
+          3,
+          4,
+          5
+        ],
+        "arrived": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "expected_total": 11,
+        "crc_failures": 0
+      }
+    },
+    "east_audit": {
+      "cabinet": "EAST",
+      "ok": true,
+      "problems": [],
+      "receipt_count": 0,
+      "evidence": [],
+      "wrong_box_pages": [
+        {
+          "cabinet": "EAST",
+          "catalog_id": "CAT-WRONG-09",
+          "box_id": "BOX-OTHER-09",
+          "slot": 2,
+          "kind": "wrong_box_page",
+          "reason": "本柜登记簿未登记该箱",
+          "received_box_id": "BOX-OTHER-09",
+          "received_seal": "SEAL-O-09",
+          "register_lookup_box": "BOX-OTHER-09",
+          "register_box_known": false,
+          "registered_seal": null,
+          "received_digest": "5ecb0ec7ed3053a8a4e5c89719410eba427297d2cc58d73a69bd990e748993e0"
+        }
+      ],
+      "missing_frames": [
+        {
+          "cabinet": "EAST",
+          "catalog_id": "CAT-WRONG-09",
+          "box_id": "BOX-OTHER-09",
+          "slot": 3,
+          "kind": "missing_frames",
+          "missing_seqs": [
+            3,
+            4,
+            5
+          ],
+          "arrived": [
+            0,
+            1,
+            2,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "expected_total": 11,
+          "crc_failures": 0
+        }
+      ]
+    },
+    "readiness_nominal": {
+      "ok": true,
+      "delivery_complete": [
+        "bandage",
+        "mask"
+      ],
+      "delivery_missing": [],
+      "invoice_signed": true,
+      "invoice_issues": []
+    },
+    "readiness_prior_evidence_invalid": {
+      "ok": false,
+      "delivery_complete": [
+        "mask"
+      ],
+      "delivery_missing": [
+        "bandage"
+      ],
+      "invoice_signed": true,
+      "invoice_issues": []
+    },
+    "readiness_band_invalidated": {
+      "ok": false,
+      "delivery_complete": [
+        "mask"
+      ],
+      "delivery_missing": [
+        "bandage"
+      ],
+      "invoice_signed": true,
+      "invoice_issues": []
+    },
+    "blocked_claim": {
+      "status": "blocked",
+      "readiness": {
+        "ok": false,
+        "delivery_complete": [
+          "mask"
+        ],
+        "delivery_missing": [
+          "bandage"
+        ],
+        "invoice_signed": true,
+        "invoice_issues": []
+      }
+    },
+    "blocked_primary_submit": {
+      "status": "blocked",
+      "readiness": {
+        "ok": false,
+        "delivery_complete": [
+          "mask"
+        ],
+        "delivery_missing": [
+          "bandage"
+        ],
+        "invoice_signed": true,
+        "invoice_issues": []
+      }
+    },
+    "readiness_repaired": {
+      "ok": true,
+      "delivery_complete": [
+        "bandage",
+        "mask"
+      ],
+      "delivery_missing": [],
+      "invoice_signed": true,
+      "invoice_issues": []
+    },
+    "repaired_pay": {
+      "status": "paid",
+      "payment": {
+        "case_id": "CASE-D-ERR-003",
+        "drill_id": "D-ERR-003",
+        "cabinet": "WEST",
+        "amount": 1,
+        "channel": "shared_ledger",
+        "merged_receipts": [
+          "RCPT-WEST-001",
+          "RCPT-WEST-002",
+          "RCPT-WEST-003"
+        ],
+        "version": 1
+      }
+    }
+  },
+  "accounting_revisions": {
+    "revisions": [
+      {
+        "label": "已足额付款",
+        "drill_id": "D-AMB-001",
+        "owed_amount": 3.0,
+        "actually_paid_total": 3.0,
+        "victim_compensated": 0.0,
+        "shortfall": 0.0,
+        "did_not_attend": false,
+        "payer": "WEST",
+        "paid_receipt_ids": [
+          "RCPT-WEST-001"
+        ],
+        "physical_returns": [],
+        "facts": []
+      },
+      {
+        "label": "应补差",
+        "drill_id": "D-AMB-001-R1",
+        "owed_amount": 3.0,
+        "actually_paid_total": 1.0,
+        "victim_compensated": 0.0,
+        "shortfall": 2.0,
+        "did_not_attend": false,
+        "payer": "WEST",
+        "paid_receipt_ids": [
+          "RCPT-WEST-001"
+        ],
+        "physical_returns": [],
+        "facts": [
+          "shortfall_due"
+        ]
+      },
+      {
+        "label": "应补差 + 未到场 + 原件已赔",
+        "drill_id": "D-AMB-001-R2",
+        "owed_amount": 3.0,
+        "actually_paid_total": 2.0,
+        "victim_compensated": 1.5,
+        "shortfall": 1.0,
+        "did_not_attend": true,
+        "payer": "WEST",
+        "paid_receipt_ids": [
+          "RCPT-WEST-001"
+        ],
+        "physical_returns": [
+          {
+            "box_id": "BOX-BAND-01",
+            "returned": true,
+            "to": "WEST"
+          },
+          {
+            "box_id": "BOX-MASK-01",
+            "returned": false,
+            "note": "面罩箱仍在使用"
+          }
+        ],
+        "facts": [
+          "shortfall_due",
+          "did_not_attend",
+          "original_compensated"
+        ]
+      }
+    ],
+    "revision_without_station_change": {
+      "amount_changed": true,
+      "station_change_record": null,
+      "still_pending": true
+    }
+  }
+}

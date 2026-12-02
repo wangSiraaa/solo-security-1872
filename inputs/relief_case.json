@@ -1,0 +1,170 @@
+{
+  "_comment": "救护演练寄达核证与费用兑付的虚构输入：目录、柜登记簿、案件与账务。箱号、封条、金额均为虚构。",
+  "cabinets": {
+    "EAST": {
+      "role": "东柜",
+      "register": {
+        "BOX-MASK-01": "SEAL-M-01",
+        "BOX-MASK-77": "SEAL-M-77",
+        "BOX-BAND-01": "SEAL-B-01"
+      }
+    },
+    "WEST": {
+      "role": "西柜",
+      "register": {
+        "BOX-MASK-01": "SEAL-M-01",
+        "BOX-BAND-01": "SEAL-B-01",
+        "BOX-BAND-02": "SEAL-B-02"
+      }
+    }
+  },
+  "catalogs": {
+    "CAT-MASK-01": {
+      "catalog_id": "CAT-MASK-01",
+      "drill_id": "D-AMB-001",
+      "classroom": "C-101",
+      "box_id": "BOX-MASK-01",
+      "seal": "SEAL-M-01",
+      "categories": ["mask"],
+      "window": [0, 10],
+      "receiving_cabinets": ["EAST", "WEST"],
+      "allow_two_cabinets": true,
+      "payout_authorization": ["EAST", "WEST"]
+    },
+    "CAT-BAND-01": {
+      "catalog_id": "CAT-BAND-01",
+      "drill_id": "D-AMB-001",
+      "classroom": "C-101",
+      "box_id": "BOX-BAND-01",
+      "seal": "SEAL-B-01",
+      "categories": ["bandage"],
+      "window": [0, 10],
+      "receiving_cabinets": ["WEST"],
+      "allow_two_cabinets": false,
+      "payout_authorization": ["WEST"]
+    },
+    "CAT-BAND-02": {
+      "catalog_id": "CAT-BAND-02",
+      "drill_id": "D-AMB-001",
+      "classroom": "C-101",
+      "box_id": "BOX-BAND-02",
+      "seal": "SEAL-B-02",
+      "categories": ["bandage"],
+      "window": [0, 10],
+      "receiving_cabinets": ["WEST"],
+      "allow_two_cabinets": false,
+      "payout_authorization": ["WEST"]
+    },
+    "CAT-MASK-02": {
+      "catalog_id": "CAT-MASK-02",
+      "drill_id": "D-SIM-002",
+      "classroom": "C-202",
+      "box_id": "BOX-MASK-01",
+      "seal": "SEAL-M-01",
+      "categories": ["mask"],
+      "window": [0, 10],
+      "receiving_cabinets": ["EAST", "WEST"],
+      "allow_two_cabinets": true,
+      "payout_authorization": ["EAST", "WEST"]
+    },
+    "CAT-WRONG-09": {
+      "catalog_id": "CAT-WRONG-09",
+      "drill_id": "D-ERR-003",
+      "classroom": "C-303",
+      "box_id": "BOX-OTHER-09",
+      "seal": "SEAL-O-09",
+      "categories": ["mask"],
+      "window": [0, 10],
+      "receiving_cabinets": ["EAST", "WEST"],
+      "allow_two_cabinets": true,
+      "payout_authorization": ["EAST", "WEST"]
+    }
+  },
+  "cases": {
+    "CASE-D-AMB-001": {
+      "case_id": "CASE-D-AMB-001",
+      "drill_id": "D-AMB-001",
+      "classroom": "C-101",
+      "catalogs": ["CAT-MASK-01", "CAT-BAND-01"],
+      "required_categories": ["mask", "bandage"],
+      "amount": 3,
+      "budget": 3,
+      "authorized_cabinets": ["EAST", "WEST"]
+    },
+    "CASE-D-SIM-002": {
+      "case_id": "CASE-D-SIM-002",
+      "drill_id": "D-SIM-002",
+      "classroom": "C-202",
+      "catalogs": ["CAT-MASK-02"],
+      "required_categories": ["mask"],
+      "amount": 2,
+      "budget": 2,
+      "authorized_cabinets": ["EAST", "WEST"]
+    },
+    "CASE-D-ERR-003": {
+      "case_id": "CASE-D-ERR-003",
+      "drill_id": "D-ERR-003",
+      "classroom": "C-303",
+      "catalogs": ["CAT-WRONG-09"],
+      "required_categories": ["mask"],
+      "amount": 1,
+      "budget": 1,
+      "authorized_cabinets": ["EAST", "WEST"]
+    }
+  },
+  "accounting": [
+    {
+      "_label": "已足额付款",
+      "drill_id": "D-AMB-001",
+      "budget": 3,
+      "obligations": [
+        {"catalog_id": "CAT-MASK-01", "category": "mask", "amount": 1.5},
+        {"catalog_id": "CAT-BAND-01", "category": "bandage", "amount": 1.5}
+      ],
+      "payments": [
+        {"cabinet": "WEST", "amount": 3, "receipt_id": "RCPT-WEST-001"}
+      ],
+      "events": []
+    },
+    {
+      "_label": "应补差",
+      "drill_id": "D-AMB-001-R1",
+      "budget": 3,
+      "obligations": [
+        {"catalog_id": "CAT-MASK-01", "category": "mask", "amount": 1.5},
+        {"catalog_id": "CAT-BAND-01", "category": "bandage", "amount": 1.5}
+      ],
+      "payments": [
+        {"cabinet": "WEST", "amount": 1, "receipt_id": "RCPT-WEST-001"}
+      ],
+      "events": []
+    },
+    {
+      "_label": "应补差 + 未到场 + 原件已赔",
+      "drill_id": "D-AMB-001-R2",
+      "budget": 3,
+      "obligations": [
+        {"catalog_id": "CAT-MASK-01", "category": "mask", "amount": 1.5},
+        {"catalog_id": "CAT-BAND-01", "category": "bandage", "amount": 1.5}
+      ],
+      "payments": [
+        {"cabinet": "WEST", "amount": 2, "receipt_id": "RCPT-WEST-001"}
+      ],
+      "events": [
+        {"type": "compensated", "amount": 1.5, "note": "原件已赔（重新配发替代箱）"},
+        {"type": "did_not_attend", "note": "东柜值班员未到场"}
+      ],
+      "returns": [
+        {"box_id": "BOX-BAND-01", "returned": true, "to": "WEST"},
+        {"box_id": "BOX-MASK-01", "returned": false, "note": "面罩箱仍在使用"}
+      ]
+    }
+  ],
+  "revision_without_station_change": {
+    "_comment": "没有改到站记录，仅把演练剩余额改成 2：不算改派，仍待办。",
+    "drill_id": "D-AMB-001",
+    "amount": 2,
+    "station_change_record": null,
+    "note": "仅改剩余额，无改到站记录，付款仍待办"
+  }
+}

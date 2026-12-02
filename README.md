@@ -24,6 +24,39 @@
 | 反事实一：换一笔回波所属分支 | 叠合回波改挂 solo，边缘时隙收回，承诺件仍按时 | `src/training.py: reassign_echo_branch` |
 | 反事实二：仅换慢恢复接收器 | r=2 顶掉 ACK 窗强制留空并登记逾窗，目录页仍按时 | `inputs/stage2_receivers_slow.json` |
 
+## 一·补 本地救护演练：寄达核证 + 费用兑付（新增子系统）
+
+在光路教具之外，另建一套**同样完全离线**的本地救护演练账务/收件核证：
+
+| 题目要素 | 教具实现 | 关键文件 |
+| --- | --- | --- |
+| 离线光路分片接件、按摘要验件 | 寄件目录规范化 JSON → CRC32 分片 → 重组 → SHA256 摘要核对 | `src/relief_delivery.py` |
+| 目录载明受助课室/具名耗材/送达窗口/是否准两柜 | `Catalog` 数据类（含 `receiving_cabinets`、`allow_two_cabinets`、`payout_authorization`） | `inputs/relief_case.json` |
+| 柜实际收到完整目录 + 登记箱封对上才算签收 | 缺帧/错箱/摘要不符分别登记；箱号箱封对上才签收 | `Cabinet.receive` |
+| 值班员沿本站签联回看确凿目录 | 逐联哈希链 + 目录快照可复算 | `Cabinet.audit_chain` |
+| 重寄/补寄沿用初始箱号 | 签联始终记录目录的 `box_id`，逾窗仅标 `on_time=False` | `tests/test_relief.py` |
+| 错收到另一箱计划页 / 缺帧各自登记 | `wrong_box_log` 与 `missing_frame_log` 互不覆盖 | `Cabinet.receive` |
+| 一次演练各类耗材均由获准柜按期收到才兑付 | `Readiness`：收件覆盖 + 费用单签核 + 金额一致 | `cases_readiness` |
+| 一类型到两柜不翻倍、不重复占额度 | 覆盖按“类别 → 柜集合”去重；唯一付款 | `coverage_map`、`assert_single_payout` |
+| 机制 A：指定承担柜，其他回条供其收集，断联留办不竞付 | `PrimaryScheme`（断联可恢复，未按期收件为实质待办） | `relief_payout.py` |
+| 机制 B：共享兑付簿 CAS 领唯一资格，可换柜、可并入晚到签联，断联仅暂存 | `SharedLedger.claim/pay/merge_late`（版本号 CAS、暂存队列、幂等重投） | `relief_payout.py` |
+| 改到站记录/补差/未到场/原件已赔 | `Accounting.facts()` 识别 `shortfall_due`/`did_not_attend`/`original_compensated` | `Accounting` |
+| 真正拼回的目录冒出异箱、原箱无实收凭单 → 先前凭据失效 | `authoritative_boxes` 按类别校验箱号，旧凭据自动失效 | `coverage_map` |
+| 未完成收件与费用单签核一律不能付款 | 两机制均在 `Readiness.ok` 为假时拒付 | `relief_payout.py` |
+
+三场虚构演练（外加一次开课后晚到回执并入）验证不同底线（`src/relief_verify.py`，产物 `outputs/relief_verification.json`）：
+
+- **D-AMB-001**：总部批准面罩、绑带分送；面罩同一箱东西两柜均有合格回条，绑带西柜收全；
+  费用 3 / 预算 3。机制 A（指定 WEST）与机制 B（共享簿）在承担方在线或共享簿可达时
+  都**真付 3 一次**，两柜面罩回条不得变成两份额度。
+- **D-SIM-002**：东、西两柜同拍申报，只能一柜领到唯一资格；承担柜临时断线而共享登记
+  仍可达时，付款请求只入暂存队列、恢复后幂等重投仍然**只付一次**；开课后西柜补到的
+  合法签联可并入承担人资格，付款史仍只有一笔。
+- **D-ERR-003**：错收到另一箱计划页与缺帧分别登记；真正拼回的绑带目录冒出另一具名箱
+  且原箱无实收凭单，则先前凭据失效、收件缺失，两份机制都**拒付**；补齐后方可付一次。
+- 账务修订另识别「应补差 / 未到场 / 原件已赔」，并汇总实物归还记录；只把演练剩余额由
+  3 改为 2 而无改到站记录时，仍判**待办**（不改派、不付款）。
+
 ## 二、两阶段与门禁
 
 教具严格分两阶段，体现“**签发维护依据后，接入台才收到接收器与收件单**”：
@@ -65,8 +98,11 @@ src/
   scheduler.py                  半双工时隙调度（两方案）
   driver.py                     物理层仿真 + 双独立驱动 + 闭环 ACK 档
   verify.py                     接入台总编排与核验（阶段二）
+  relief_delivery.py            救护演练分片目录、柜签收链、错箱/缺帧登记
+  relief_payout.py              账务事实、唯一兑付（主责/共享簿）、付款门禁
+  relief_verify.py              三场虚构演练编排与核验（救护账务）
 tools/make_observations.py      由虚构真值生成区间观测
-tests/                          数值核心自测 + 端到端回归（含门禁测试）
+tests/                          数值核心自测 + 端到端回归 + 救护演练单元测试
 outputs/                        维护依据、凸包、移交约束、载荷、核验报告
 run_all.sh                      一键离线复跑
 ```
@@ -79,6 +115,8 @@ run_all.sh                      一键离线复跑
 python3 tools/make_observations.py
 python3 src/patrol_analysis.py
 python3 src/verify.py
+python3 src/relief_verify.py
+python3 tests/test_relief.py
 python3 tests/test_lp_core.py
 python3 tests/test_end_to_end.py
 ```
